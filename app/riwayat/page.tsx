@@ -40,8 +40,6 @@ export default function RiwayatPage() {
       maximumFractionDigits: r.currency === "USD" ? 2 : 0,
     }).format(n);
 
-  // Struk dibangun dari DATA, bahasa ngikutin toggle aktif.
-  // Pesanan lama yang belum punya data item tampil dari teks aslinya.
   const strukDari = (r: R) => {
     if (!r.items || r.items.length === 0) return r.detail;
     let teks = `${t.thanks}, ${r.nama}!\n`;
@@ -93,7 +91,9 @@ export default function RiwayatPage() {
             <span className="inline-flex rounded-full bg-[#FFC837] px-3 py-1 text- font-black text-zinc-900">{t.ordersBadge}</span>
             <h1 className="mt-2 text-2xl md:text-3xl font-black tracking-tight text-white leading-tight">{t.ordersHead}</h1>
             <p className="mt-1 text-sm font-medium text-white/60">
-              <span className="font-black text-[#FFC837]">{list.length} {t.ordersCount}</span>
+              <span className="font-black text-[#FFC837]">
+                {list.length} {list.length === 1 ? t.orderSingular : t.ordersCount}
+              </span>
             </p>
           </div>
           <button onClick={hapusRiwayat} className="rounded-full bg-[#FFE4E6] border-2 border-red-200 px-4 py-2.5 text-xs font-black text-red-700 hover:bg-red-100 hover:-translate-y-0.5 transition shadow-md">

@@ -10,7 +10,7 @@ const dict = {
     hero1: "Lapar?", hero2a: "Pesan di", hero2b: "aja.",
     heroDesc: "Gak perlu ngantri panjang. Pilih menu favoritmu, cek stok real-time, dan pesanan langsung siap diambil. Cepat, hangat, dan enak.",
     viewMenu: "Lihat Menu", checkOrders: "🧾 Cek Pesanan",
-    socialProof: "mahasiswa jajan hari ini", sold: "terjual", fresh: "Seger banget!", bestSeller: "🔥 LARIS!",
+    socialProof: "siswa jajan hari ini", sold: "terjual", fresh: "Seger banget!", bestSeller: "🔥 LARIS!",
     fast: "Cepat & Tanpa Antri", fastDesc: "Pesan dari HP, tinggal ambil.",
     realtime: "Stok Real-time", realtimeDesc: "Yang habis langsung ketahuan.",
     promoTitle: "Promo HEMAT10", promoDesc: "Diskon 10% min. Rp 20.000",
@@ -51,7 +51,7 @@ const dict = {
     thanks: "Terima kasih", pickedUp: "Diambil sendiri di kantin", deliveredTo: "Ongkir antar ke kelas",
     totalPay: "Total bayar", orderSuccess: "Pesanan Berhasil! 🎉",
     showReceipt: "Tunjukin struk ini ke penjaga kantin ya.", viewHistory: "Lihat di riwayat →",
-    ordersBadge: "🧾 RIWAYAT PESANAN", ordersHead: "Riwayat Pesanan", ordersCount: "pesanan",
+    ordersBadge: "🧾 RIWAYAT PESANAN", ordersHead: "Riwayat Pesanan", ordersCount: "pesanan", orderSingular: "pesanan",
     clearHistory: "🗑 Hapus Riwayat", confirmClear: "Yakin hapus semua riwayat?",
     ordersEmpty: "Belum ada pesanan", ordersEmptyDesc: "Pesanan lo bakal muncul di sini",
     orderDetail: "DETAIL PESANAN", hungryAgain: "Laper lagi? 🍔",
@@ -109,7 +109,7 @@ const dict = {
     thanks: "Thank you", pickedUp: "Picked up at the canteen", deliveredTo: "Delivery to",
     totalPay: "Total to pay", orderSuccess: "Order Successful! 🎉",
     showReceipt: "Show this receipt at the canteen counter.", viewHistory: "View in orders →",
-    ordersBadge: "🧾 ORDER HISTORY", ordersHead: "Order History", ordersCount: "orders",
+    ordersBadge: "🧾 ORDER HISTORY", ordersHead: "Order History", ordersCount: "orders", orderSingular: "order",
     clearHistory: "🗑 Clear History", confirmClear: "Clear all order history?",
     ordersEmpty: "No orders yet", ordersEmptyDesc: "Your orders will show up here",
     orderDetail: "ORDER DETAILS", hungryAgain: "Hungry again? 🍔",
@@ -194,9 +194,6 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     },
   };
 
-  // Gerbang anti-hydration: server dan render pertama client
-  // sama-sama layar kosong ini. Aplikasi baru muncul setelah
-  // bahasa tersimpan selesai dibaca.
   if (!mounted) {
     return (
       <LanguageContext.Provider value={value}>
