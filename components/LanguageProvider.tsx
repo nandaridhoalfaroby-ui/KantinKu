@@ -1,5 +1,5 @@
 "use client";
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { Lang, Currency, Menu } from "@/data/menu";
 
 const dict = {
@@ -10,7 +10,7 @@ const dict = {
     hero1: "Lapar?", hero2a: "Pesan di", hero2b: "aja.",
     heroDesc: "Gak perlu ngantri panjang. Pilih menu favoritmu, cek stok real-time, dan pesanan langsung siap diambil. Cepat, hangat, dan enak.",
     viewMenu: "Lihat Menu", checkOrders: "🧾 Cek Pesanan",
-    socialProof: "siswa jajan hari ini", sold: "terjual", fresh: "Seger banget!", bestSeller: "🔥 LARIS!",
+    socialProof: "menu siap dipesan hari ini", sold: "terjual", fresh: "Seger banget!", bestSeller: "🔥 LARIS!",
     fast: "Cepat & Tanpa Antri", fastDesc: "Pesan dari HP, tinggal ambil.",
     realtime: "Stok Real-time", realtimeDesc: "Yang habis langsung ketahuan.",
     promoTitle: "Promo HEMAT10", promoDesc: "Diskon 10% min. Rp 20.000",
@@ -68,7 +68,7 @@ const dict = {
     hero1: "Hungry?", hero2a: "Order on", hero2b: "instead.",
     heroDesc: "Skip the long queue. Pick your favorites, check real-time stock, and your order is ready to pick up. Fast, warm, and tasty.",
     viewMenu: "View Menu", checkOrders: "🧾 My Orders",
-    socialProof: "students ordered today", sold: "sold", fresh: "So refreshing!", bestSeller: "🔥 BEST SELLER!",
+    socialProof: "menu items ready today", sold: "sold", fresh: "So refreshing!", bestSeller: "🔥 BEST SELLER!",
     fast: "Fast, No Queue", fastDesc: "Order from your phone, just pick it up.",
     realtime: "Real-time Stock", realtimeDesc: "Sold out items are marked instantly.",
     promoTitle: "SAVE10 Promo", promoDesc: "10% off, min. spend $2.00",
@@ -140,67 +140,71 @@ const LanguageContext = createContext<Ctx | null>(null);
 export function LanguageProvider({ children }: { children: React.ReactNode }) {
   const [lang, setLangState] = useState<Lang>("id");
   const [currency, setCurrencyState] = useState<Currency>("IDR");
-  const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    const l = localStorage.getItem("kantinku-lang");
-    const c = localStorage.getItem("kantinku-currency");
-    if (l === "id" || l === "en") setLangState(l);
-    if (c === "IDR" || c === "USD") setCurrencyState(c);
-    setMounted(true);
+    try {
+      const l = localStorage.getItem("kantinku-lang");
+      const c = localStorage.getItem("kantinku-currency");
+      if (l === "id" || l === "en") setLangState(l);
+      if (c === "IDR" || c === "USD") setCurrencyState(c);
+    } catch {
+      // localStorage bisa diblokir browser, pakai default saja.
+    }
   }, []);
 
-  const setLang = (l: Lang) => {
+  useEffect(() => {
+    document.documentElement.lang = lang;
+  }, [lang]);
+
+  const setCurrency = useCallback((c: Currency) => {
+    setCurrencyState(c);
+    try { localStorage.setItem("kantinku-currency", c); } catch {}
+  }, []);
+
+  const setLang = useCallback((l: Lang) => {
     setLangState(l);
-    localStorage.setItem("kantinku-lang", l);
-    const c: Currency = l === "en" ? "USD" : "IDR";
-    setCurrencyState(c);
-    localStorage.setItem("kantinku-currency", c);
-  };
+    try { localStorage.setItem("kantinku-lang", l); } catch {}
+    setCurrency(l === "en" ? "USD" : "IDR");
+  }, [setCurrency]);
 
-  const setCurrency = (c: Currency) => {
-    setCurrencyState(c);
-    localStorage.setItem("kantinku-currency", c);
-  };
+  const value = useMemo<Ctx>(() => {
+    const t = dict[lang] as Dict;
+    const money = (n: number) =>
+      new Intl.NumberFormat(lang === "en" ? "en-US" : "id-ID", {
+        style: "currency", currency,
+        minimumFractionDigits: currency === "USD" ? 2 : 0,
+        maximumFractionDigits: currency === "USD" ? 2 : 0,
+      }).format(Number.isFinite(n) ? n : 0);
 
-  const t = dict[lang] as Dict;
+    const catLabel: Record<Menu["kategori"], string> = {
+      makanan: t.makananPlain,
+      minuman: t.minumanPlain,
+      camilan: t.camilanPlain,
+    };
 
-  const money = (n: number) =>
-    new Intl.NumberFormat(lang === "en" ? "en-US" : "id-ID", {
-      style: "currency", currency,
-      minimumFractionDigits: currency === "USD" ? 2 : 0,
-      maximumFractionDigits: currency === "USD" ? 2 : 0,
-    }).format(n);
-
-  const value: Ctx = {
-    lang, setLang,
-    currency, setCurrency,
-    t,
-    name: (m) => m.nama[lang],
-    desc: (m) => m.deskripsi[lang],
-    cat: (m) => t[`${m.kategori}Plain` as keyof Dict] as string,
-    money,
-    price: (m) => money(m.harga[currency]),
-    formatDate: (iso) => {
-      let d = new Date(iso);
-      if (isNaN(d.getTime())) {
-        const m = iso.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})[,\s]+(\d{1,2})[.:](\d{2})/);
-        if (m) d = new Date(+m[3], +m[2] - 1, +m[1], +m[4], +m[5]);
-      }
-      if (isNaN(d.getTime())) return iso;
-      return new Intl.DateTimeFormat(lang === "en" ? "en-US" : "id-ID", {
-        day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit",
-      }).format(d);
-    },
-  };
-
-  if (!mounted) {
-    return (
-      <LanguageContext.Provider value={value}>
-        <div className="min-h-screen bg-[#FFFBEB]" />
-      </LanguageContext.Provider>
-    );
-  }
+    return {
+      lang, setLang,
+      currency, setCurrency,
+      t,
+      name: (m) => m.nama[lang],
+      desc: (m) => m.deskripsi[lang],
+      cat: (m) => catLabel[m.kategori] ?? m.kategori,
+      money,
+      price: (m) => money(m.harga[currency]),
+      formatDate: (iso) => {
+        if (!iso) return "";
+        let d = new Date(iso);
+        if (isNaN(d.getTime())) {
+          const m = iso.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})[,\s]+(\d{1,2})[.:](\d{2})/);
+          if (m) d = new Date(+m[3], +m[2] - 1, +m[1], +m[4], +m[5]);
+        }
+        if (isNaN(d.getTime())) return iso;
+        return new Intl.DateTimeFormat(lang === "en" ? "en-US" : "id-ID", {
+          day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit",
+        }).format(d);
+      },
+    };
+  }, [lang, currency, setLang, setCurrency]);
 
   return <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>;
 }

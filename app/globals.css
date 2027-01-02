@@ -1,6 +1,7 @@
 @import "tailwindcss";
 
 :root {
+  color-scheme: light;
   --background: #FFFBEB;
   --foreground: #18181B;
   --kuning: #FFC837;
@@ -20,14 +21,6 @@
   --font-mono: var(--font-geist-mono);
 }
 
-/* Dark mode sengaja dimatiin biar tetep krem, gak jadi hitam / putih */
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #FFFBEB;
-    --foreground: #18181B;
-  }
-}
-
 html {
   scroll-behavior: smooth;
 }
@@ -36,19 +29,22 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-poppins), Arial, Helvetica, sans-serif;
-  /* Pattern dot halus biar background gak polos */
   background-image: radial-gradient(rgba(245, 158, 11, 0.12) 1.2px, transparent 1.2px);
   background-size: 22px 22px;
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
-/* Selection kuning */
 ::selection {
-  background: #FFC837;
-  color: #18181B;
+  background: var(--kuning);
+  color: var(--foreground);
 }
 
-/* Scrollbar modern - kuning oranye, bukan abu-abu */
+/* Scrollbar kuning oranye, WebKit dan Firefox */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--oranye) #FEF3C7;
+}
 ::-webkit-scrollbar {
   width: 10px;
   height: 8px;
@@ -57,15 +53,14 @@ body {
   background: #FEF3C7;
 }
 ::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg, #F59E0B, #FFC837);
+  background: linear-gradient(180deg, var(--oranye), var(--kuning));
   border-radius: 999px;
   border: 2px solid #FEF3C7;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #F59E0B;
+  background: var(--oranye);
 }
 
-/* Hilangin scrollbar buat nav mobile */
 .no-scrollbar {
   scrollbar-width: none;
   -ms-overflow-style: none;
@@ -74,20 +69,21 @@ body {
   display: none;
 }
 
-/* Input / select / textarea - focus ring kuning modern */
-input, select, textarea {
-  outline: none;
+/* Fokus keyboard kelihatan di semua elemen interaktif,
+   tanpa ngelawan ring Tailwind di input. */
+:focus-visible {
+  outline: 3px solid rgba(255, 200, 55, 0.65);
+  outline-offset: 2px;
 }
 input:focus, select:focus, textarea:focus {
-  border-color: #FFC837 !important;
-  box-shadow: 0 0 0 3px rgba(255, 200, 55, 0.3) !important;
+  border-color: var(--kuning);
+  box-shadow: 0 0 0 3px rgba(255, 200, 55, 0.3);
 }
 
 input[type="number"]::-webkit-inner-spin-button {
   opacity: 1;
 }
 
-/* Animasi halus buat kartu & badge */
 @keyframes float {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-6px); }
@@ -101,7 +97,7 @@ input[type="number"]::-webkit-inner-spin-button {
   100% { transform: scale(1); opacity: 1; }
 }
 .animate-pop {
-  animation: pop 0.25s ease-out both;
+  animation: pop 0.25s cubic-bezier(0.32, 0.72, 0, 1) both;
 }
 
 @keyframes shimmer {
@@ -113,8 +109,19 @@ input[type="number"]::-webkit-inner-spin-button {
   animation: shimmer 1.6s linear infinite;
 }
 
-/* Biar gambar gak bisa di-drag */
 img {
   -webkit-user-drag: none;
   user-select: none;
+}
+
+/* Sistem minta gerak dikurangi: matikan animasi dan smooth scroll. */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
